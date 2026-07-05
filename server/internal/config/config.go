@@ -3,6 +3,8 @@ package config
 
 import (
 	"os"
+	"strconv"
+	"strings"
 )
 
 // Config holds all server configuration. Fields grow as milestones land
@@ -20,6 +22,8 @@ type Config struct {
 	// when no admin exists yet. Ignored once an admin exists.
 	AdminEmail    string
 	AdminPassword string
+	// RetentionDays is how long time-series data is kept. 0 disables purging.
+	RetentionDays int
 }
 
 // Load reads configuration from environment variables, applying defaults.
@@ -31,7 +35,31 @@ func Load() Config {
 		SecretKey:     os.Getenv("STATLY_SECRET_KEY"),
 		AdminEmail:    os.Getenv("STATLY_ADMIN_EMAIL"),
 		AdminPassword: os.Getenv("STATLY_ADMIN_PASSWORD"),
+		RetentionDays: parseRetentionDays(getenv("STATLY_RETENTION", "90d")),
 	}
+}
+
+// parseRetentionDays parses values like "90d", "12w", "6" (days). Returns 0
+// (no purging) for unrecognized input.
+func parseRetentionDays(s string) int {
+	s = strings.TrimSpace(strings.ToLower(s))
+	if s == "" || s == "0" {
+		return 0
+	}
+	mult := 1
+	switch {
+	case strings.HasSuffix(s, "d"):
+		s = strings.TrimSuffix(s, "d")
+	case strings.HasSuffix(s, "w"):
+		s, mult = strings.TrimSuffix(s, "w"), 7
+	case strings.HasSuffix(s, "y"):
+		s, mult = strings.TrimSuffix(s, "y"), 365
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n * mult
 }
 
 func getenv(key, fallback string) string {

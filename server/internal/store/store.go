@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/linusthoreson/statly/server/internal/crypto"
 )
 
 //go:embed migrations/*.sql
@@ -19,8 +21,12 @@ var migrationsFS embed.FS
 
 // Store wraps a pgx connection pool.
 type Store struct {
-	pool *pgxpool.Pool
+	pool   *pgxpool.Pool
+	cipher *crypto.Cipher
 }
+
+// SetCipher installs the field-encryption cipher (nil = pass-through plaintext).
+func (s *Store) SetCipher(c *crypto.Cipher) { s.cipher = c }
 
 // New connects to Postgres and verifies the connection.
 func New(ctx context.Context, dsn string) (*Store, error) {

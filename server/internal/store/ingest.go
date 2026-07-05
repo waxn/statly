@@ -29,6 +29,9 @@ func (s *Store) IngestBatch(ctx context.Context, deviceID uuid.UUID, b statlysch
 		return false, tx.Commit(ctx)
 	}
 
+	if err := s.encryptSensitive(&b.Metrics); err != nil {
+		return false, err
+	}
 	if err := copyMetrics(ctx, tx, deviceID, b.Metrics); err != nil {
 		return false, err
 	}
@@ -36,6 +39,36 @@ func (s *Store) IngestBatch(ctx context.Context, deviceID uuid.UUID, b statlysch
 		return false, err
 	}
 	return true, nil
+}
+
+// encryptSensitive encrypts the opt-in free-text fields in place before they
+// are written. Counts and timestamps stay plaintext for aggregation.
+func (s *Store) encryptSensitive(m *statlyschema.Metrics) error {
+	if s.cipher == nil {
+		return nil
+	}
+	for i := range m.AppUsage {
+		if err := s.cipher.EncryptPtr(m.AppUsage[i].Title); err != nil {
+			return err
+		}
+	}
+	for i := range m.Media {
+		if err := s.cipher.EncryptPtr(m.Media[i].Title); err != nil {
+			return err
+		}
+		if err := s.cipher.EncryptPtr(m.Media[i].Artist); err != nil {
+			return err
+		}
+	}
+	for i := range m.Bluetooth {
+		if err := s.cipher.EncryptPtr(m.Bluetooth[i].Device); err != nil {
+			return err
+		}
+		if err := s.cipher.EncryptPtr(m.Bluetooth[i].Address); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func copyMetrics(ctx context.Context, tx pgx.Tx, dev uuid.UUID, m statlyschema.Metrics) error {

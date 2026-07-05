@@ -14,6 +14,7 @@ import (
 
 	"github.com/linusthoreson/statly/server/internal/auth"
 	"github.com/linusthoreson/statly/server/internal/config"
+	"github.com/linusthoreson/statly/server/internal/crypto"
 	"github.com/linusthoreson/statly/server/internal/httpapi"
 	"github.com/linusthoreson/statly/server/internal/store"
 	"github.com/linusthoreson/statly/shared"
@@ -53,6 +54,23 @@ func run(cfg config.Config) error {
 	}
 	if err := bootstrapAdmin(ctx, st, cfg); err != nil {
 		return err
+	}
+
+	// Field-level encryption for opt-in sensitive text.
+	if cfg.SecretKey == "" {
+		slog.Warn("STATLY_SECRET_KEY is empty: sensitive text fields will be stored unencrypted")
+	} else if len(cfg.SecretKey) < 16 {
+		slog.Warn("STATLY_SECRET_KEY is short; use at least 32 random bytes (openssl rand -base64 48)")
+	}
+	cipher, err := crypto.New(cfg.SecretKey)
+	if err != nil {
+		return err
+	}
+	st.SetCipher(cipher)
+
+	// Background data retention.
+	if cfg.RetentionDays > 0 {
+		go runRetention(ctx, st, cfg.RetentionDays)
 	}
 
 	validator, err := shared.NewIngestValidator()
@@ -97,6 +115,30 @@ func connectWithRetry(ctx context.Context, dsn string, timeout time.Duration) (*
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		case <-time.After(time.Second):
+		}
+	}
+}
+
+// runRetention purges data older than retentionDays once at startup and daily
+// thereafter, until ctx is cancelled.
+func runRetention(ctx context.Context, st *store.Store, retentionDays int) {
+	purge := func() {
+		cutoff := time.Now().Add(-time.Duration(retentionDays) * 24 * time.Hour)
+		if err := st.PurgeOlderThan(ctx, cutoff); err != nil {
+			slog.Error("retention purge failed", "err", err)
+		} else {
+			slog.Info("retention purge complete", "cutoff", cutoff.Format(time.RFC3339))
+		}
+	}
+	purge()
+	ticker := time.NewTicker(24 * time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			purge()
 		}
 	}
 }

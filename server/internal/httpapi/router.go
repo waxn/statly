@@ -88,7 +88,7 @@ func NewRouter(cfg config.Config, st Store, v *shared.IngestValidator) http.Hand
 	// Static dashboard (catch-all; more specific API routes take precedence).
 	mux.Handle("GET /", staticHandler())
 
-	return logRequests(mux)
+	return securityHeaders(logRequests(mux))
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
