@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statly.dev/schema/ingest.schema.json",
+  "title": "Statly ingest batch",
+  "description": "Canonical contract for POST /api/v1/ingest. Mirrored by shared/statlyschema/types.go and shared/ts/types.ts.",
+  "type": "object",
+  "required": ["schema_version", "batch_id", "client", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "batch_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+    "client": {
+      "type": "object",
+      "required": ["kind", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["linux", "extension", "macos", "windows"] },
+        "version": { "type": "string", "maxLength": 32 }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": { "type": "array", "items": { "$ref": "#/$defs/inputBucket" } },
+        "app_usage": { "type": "array", "items": { "$ref": "#/$defs/appUsageBucket" } },
+        "site_usage": { "type": "array", "items": { "$ref": "#/$defs/siteUsageBucket" } },
+        "system": { "type": "array", "items": { "$ref": "#/$defs/systemBucket" } },
+        "power": { "type": "array", "items": { "$ref": "#/$defs/powerBucket" } },
+        "network": { "type": "array", "items": { "$ref": "#/$defs/networkBucket" } },
+        "sessions": { "type": "array", "items": { "$ref": "#/$defs/sessionEvent" } },
+        "bluetooth": { "type": "array", "items": { "$ref": "#/$defs/bluetoothEvent" } },
+        "media": { "type": "array", "items": { "$ref": "#/$defs/mediaEvent" } }
+      }
+    }
+  },
+  "$defs": {
+    "bucketStart": { "type": "string", "format": "date-time" },
+    "bucketSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+    "inputBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "key_count", "click_count", "scroll_count"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "context": { "type": "string", "maxLength": 128 },
+        "key_count": { "type": "integer", "minimum": 0 },
+        "click_count": { "type": "integer", "minimum": 0 },
+        "scroll_count": { "type": "integer", "minimum": 0 },
+        "move_distance": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "appUsageBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "app", "active_seconds", "focus_count"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "app": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 512 },
+        "active_seconds": { "type": "integer", "minimum": 0 },
+        "focus_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "siteUsageBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "domain", "active_seconds", "focus_count", "nav_count"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "domain": { "type": "string", "maxLength": 255 },
+        "active_seconds": { "type": "integer", "minimum": 0 },
+        "focus_count": { "type": "integer", "minimum": 0 },
+        "nav_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "systemBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "cpu_pct", "mem_pct"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "cpu_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "mem_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "load1": { "type": "number", "minimum": 0 }
+      }
+    },
+    "powerBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "battery_pct", "charging"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "battery_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "charging": { "type": "boolean" },
+        "power_now_w": { "type": "number" }
+      }
+    },
+    "networkBucket": {
+      "type": "object",
+      "required": ["bucket_start", "bucket_seconds", "interface", "rx_bytes", "tx_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "bucket_start": { "$ref": "#/$defs/bucketStart" },
+        "bucket_seconds": { "$ref": "#/$defs/bucketSeconds" },
+        "interface": { "type": "string", "maxLength": 64 },
+        "rx_bytes": { "type": "integer", "minimum": 0 },
+        "tx_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sessionEvent": {
+      "type": "object",
+      "required": ["at", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/bucketStart" },
+        "type": {
+          "type": "string",
+          "enum": ["lock", "unlock", "idle", "active", "boot", "shutdown", "screen_on", "screen_off"]
+        }
+      }
+    },
+    "bluetoothEvent": {
+      "type": "object",
+      "required": ["at", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/bucketStart" },
+        "type": { "type": "string", "enum": ["connect", "disconnect"] },
+        "device": { "type": "string", "maxLength": 128 },
+        "address": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "mediaEvent": {
+      "type": "object",
+      "required": ["at", "type", "player"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/bucketStart" },
+        "type": { "type": "string", "enum": ["play", "pause", "stop", "track_change"] },
+        "player": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 512 },
+        "artist": { "type": "string", "maxLength": 256 }
+      }
+    }
+  }
+}
