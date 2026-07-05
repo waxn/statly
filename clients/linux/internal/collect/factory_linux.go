@@ -9,5 +9,10 @@ func Default() []Collector {
 		NewInputCollector(),
 		NewSystemCollector(),
 		NewPowerCollector(),
+		NewNetworkCollector(),
+		NewAppUsageCollector(),
+		NewSessionCollector(),
+		NewMediaCollector(),
+		NewBluetoothCollector(),
 	}
 }

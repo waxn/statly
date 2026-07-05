@@ -14,10 +14,14 @@ import (
 
 // Metric names double as config toggle keys (device config JSON uses these).
 const (
-	MetricInput   = "input"
-	MetricSystem  = "system"
-	MetricPower   = "power"
-	MetricNetwork = "network"
+	MetricInput     = "input"
+	MetricSystem    = "system"
+	MetricPower     = "power"
+	MetricNetwork   = "network"
+	MetricApp       = "app_usage"
+	MetricSession   = "session"
+	MetricMedia     = "media"
+	MetricBluetooth = "bluetooth"
 )
 
 // Collector is one metric source.

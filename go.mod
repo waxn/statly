@@ -3,8 +3,10 @@ module github.com/linusthoreson/statly
 go 1.26
 
 require (
+	github.com/godbus/dbus/v5 v5.2.2
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.10.0
+	github.com/jezek/xgb v1.3.1
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2
 	golang.org/x/crypto v0.53.0
 	modernc.org/sqlite v1.53.0
