@@ -85,6 +85,9 @@ func NewRouter(cfg config.Config, st Store, v *shared.IngestValidator) http.Hand
 	mux.HandleFunc("GET /api/v1/stats/top-apps", s.requireSession(s.handleTopApps))
 	mux.HandleFunc("GET /api/v1/stats/top-sites", s.requireSession(s.handleTopSites))
 
+	// Static dashboard (catch-all; more specific API routes take precedence).
+	mux.Handle("GET /", staticHandler())
+
 	return logRequests(mux)
 }
 
