@@ -1,0 +1,31 @@
+# Maintainer: Linus Thoreson <Linusthoreson@gmail.com>
+pkgname=statly-agent
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Statly usage-tracking agent (Linux client)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/linusthoreson/statly"
+license=('MIT')
+depends=('glibc')
+makedepends=('go')
+# For a release, point source at a tagged tarball and set sha256sums.
+# This template builds from the surrounding repo checkout.
+options=('!debug')
+
+build() {
+  cd "$startdir/../../.."   # repo root (contains go.mod)
+  export CGO_ENABLED=0
+  go build -ldflags "-s -w -X main.version=$pkgver" \
+    -o "$srcdir/statly-agent" ./clients/linux/cmd/statly-agent
+}
+
+package() {
+  install -Dm755 "$srcdir/statly-agent" "$pkgdir/usr/bin/statly-agent"
+  install -Dm644 "$startdir/statly-agent.service" \
+    "$pkgdir/usr/lib/systemd/user/statly-agent.service"
+}
+
+# Post-install reminder (see statly-agent.install for a real hook):
+#   1) systemctl --user enable --now statly-agent
+#   2) statly-agent -init   (then edit ~/.config/statly/agent.json)
+#   3) sudo usermod -aG input $USER   (for input counts; re-login)

@@ -1,0 +1,24 @@
+# Statly agent — systemd USER service (per-user desktop session).
+# Install to /usr/lib/systemd/user/ and enable with:
+#   systemctl --user enable --now statly-agent
+#
+# Reading /dev/input/event* for input COUNTS requires the user to be in the
+# 'input' group:  sudo usermod -aG input $USER   (then re-login).
+# Counts only — the agent never records which keys are pressed.
+
+[Unit]
+Description=Statly usage-tracking agent
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/statly-agent
+Restart=on-failure
+RestartSec=5
+
+# Hardening (relaxed enough to reach /dev/input and the user session bus).
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
