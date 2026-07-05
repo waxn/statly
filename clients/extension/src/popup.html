@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Statly</title>
+    <style>
+      :root { color-scheme: light dark; --accent: #4f46e5; }
+      body {
+        font: 14px/1.5 system-ui, sans-serif; width: 240px; margin: 0;
+        padding: 0.9rem 1rem; background: Canvas; color: CanvasText;
+      }
+      h1 { font-size: 1rem; margin: 0 0 0.5rem; }
+      .row { display: flex; justify-content: space-between; margin: 0.25rem 0; color: color-mix(in srgb, CanvasText 70%, Canvas); }
+      .row b { color: CanvasText; }
+      button {
+        width: 100%; margin-top: 0.75rem; padding: 0.55rem; border: 0;
+        border-radius: 8px; font-weight: 600; cursor: pointer;
+        background: var(--accent); color: #fff;
+      }
+      a { display: block; margin-top: 0.6rem; color: var(--accent); font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Statly</h1>
+    <div class="row"><span>Status</span><b id="state">—</b></div>
+    <div class="row"><span>Pending uploads</span><b id="pending">—</b></div>
+    <div class="row"><span>Server</span><b id="server">—</b></div>
+    <button id="toggle">Pause</button>
+    <a href="#" id="options">Settings</a>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

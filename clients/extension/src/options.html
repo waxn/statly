@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Statly — Settings</title>
+    <style>
+      /* Follow the system theme. */
+      :root {
+        color-scheme: light dark;
+        --bg: Canvas;
+        --fg: CanvasText;
+        --muted: color-mix(in srgb, CanvasText 60%, Canvas);
+        --accent: #4f46e5;
+        --border: color-mix(in srgb, CanvasText 20%, Canvas);
+      }
+      body {
+        font: 15px/1.5 system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+      p.sub { color: var(--muted); margin-top: 0; }
+      fieldset { border: 1px solid var(--border); border-radius: 10px; margin: 1.25rem 0; padding: 1rem 1.25rem; }
+      legend { padding: 0 0.5rem; font-weight: 600; }
+      label { display: block; margin: 0.5rem 0; }
+      input[type="text"], input[type="password"] {
+        width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+        box-sizing: border-box;
+      }
+      .toggle { display: flex; align-items: center; gap: 0.6rem; }
+      .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+      button {
+        background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+        padding: 0.6rem 1.1rem; font-weight: 600; cursor: pointer;
+      }
+      .status { margin-left: 0.75rem; color: var(--muted); }
+      .hint { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Statly settings</h1>
+    <p class="sub">Web usage tracker. Counts only — never keystroke content.</p>
+
+    <fieldset>
+      <legend>Server</legend>
+      <label>Server URL
+        <input id="serverUrl" type="text" placeholder="https://statly.example.com" />
+      </label>
+      <label>Device API key
+        <input id="apiKey" type="password" placeholder="statly_…" />
+      </label>
+      <p class="hint">Create a device + API key in your Statly dashboard, then paste it here.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>What to track</legend>
+      <label class="toggle"><input id="t_site_usage" type="checkbox" /> Time, focus &amp; navigations per site</label>
+      <label class="toggle"><input id="t_input" type="checkbox" /> Key / click / scroll <em>counts</em> per site</label>
+      <p class="hint">Your dashboard can also disable metrics for this device server-side.</p>
+    </fieldset>
+
+    <button id="save">Save</button>
+    <span id="status" class="status"></span>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
