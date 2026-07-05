@@ -12,30 +12,40 @@ never stores typed text or passwords. Every metric is individually toggleable.
 
 ## Status
 
-Early development. See [the build plan](docs/PLAN.md) and milestone tracking.
+All initial milestones (M1–M9) are implemented. See [the build plan](docs/PLAN.md).
 
 | Component | Path | Language | State |
 |-----------|------|----------|-------|
-| Server | `server/` | Go | M1: scaffold ✅ |
-| Linux client | `clients/linux/` | Go | planned |
-| Chromium extension | `clients/extension/` | TypeScript | planned |
-| Web dashboard | `web/` | SvelteKit | planned |
-| Shared contract | `shared/` | OpenAPI → Go/TS | planned |
+| Server (ingest, API, auth, static hosting) | `server/` | Go | ✅ |
+| Shared contract (schema + validator) | `shared/` | JSON Schema → Go/TS | ✅ |
+| Linux agent (8 collectors) | `clients/linux/` | Go | ✅ |
+| Chromium extension | `clients/extension/` | JavaScript (MV3) | ✅ |
+| Web dashboard | `web/` | SvelteKit | ✅ |
+
+**Docs:** [Self-hosting](docs/SELF_HOSTING.md) · [Metric reference](docs/METRICS.md) ·
+[Security](docs/SECURITY.md) · [Development](docs/DEVELOPMENT.md)
+
+> **Verification note:** the Go server, agent, shared contract, and encryption
+> are unit/integration-tested and the web app builds and serves under a strict
+> CSP. The DBus/X11 Linux collectors, the browser extension's in-page behavior,
+> and the dashboard's visuals need a real desktop/browser to exercise end-to-end
+> — they are written to degrade gracefully and are compile/build-verified.
 
 ## Quick start (self-host)
 
 ```bash
 cd deploy
-cp .env.example .env      # then fill in secrets (see comments in the file)
+cp .env.example .env      # fill in secrets + STATLY_ADMIN_EMAIL/PASSWORD
 docker compose up -d
 docker compose logs -f statly
 ```
 
-The server listens behind Caddy (automatic HTTPS). Health check:
+The server listens behind Caddy (automatic HTTPS). Open `https://<domain>/`, log
+in with the admin credentials, then add a device and create its API key. Health
+check: `curl -k https://localhost/healthz`.
 
-```bash
-curl -k https://localhost/healthz
-```
+Full walkthrough — including installing the Linux agent and the browser
+extension — is in **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)**.
 
 ## Architecture
 
