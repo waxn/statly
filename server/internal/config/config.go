@@ -1,0 +1,36 @@
+// Package config loads Statly server configuration from the environment.
+package config
+
+import (
+	"os"
+)
+
+// Config holds all server configuration. Fields grow as milestones land
+// (database, secret key, retention); for now only the listen address is used.
+type Config struct {
+	// ListenAddr is the host:port the HTTP server binds to.
+	ListenAddr string
+	// Domain is the public domain the server is served on (used by Caddy/CORS).
+	Domain string
+	// DatabaseURL is the Postgres/Timescale connection string (used from M3).
+	DatabaseURL string
+	// SecretKey seeds app-layer encryption and session signing (used from M3/M8).
+	SecretKey string
+}
+
+// Load reads configuration from environment variables, applying defaults.
+func Load() Config {
+	return Config{
+		ListenAddr:  getenv("STATLY_LISTEN_ADDR", ":8080"),
+		Domain:      getenv("STATLY_DOMAIN", "localhost"),
+		DatabaseURL: os.Getenv("DATABASE_URL"),
+		SecretKey:   os.Getenv("STATLY_SECRET_KEY"),
+	}
+}
+
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}

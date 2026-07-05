@@ -1,0 +1,58 @@
+# Statly self-host stack.
+#   docker compose up -d           # start everything
+#   docker compose logs -f statly  # follow server logs
+#   docker compose down            # stop
+#
+# Copy .env.example -> .env and fill it in before first run.
+name: statly
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      STATLY_DOMAIN: ${STATLY_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - statly
+
+  statly:
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+    restart: unless-stopped
+    environment:
+      STATLY_LISTEN_ADDR: ":8080"
+      STATLY_DOMAIN: ${STATLY_DOMAIN:-localhost}
+      STATLY_SECRET_KEY: ${STATLY_SECRET_KEY:?set STATLY_SECRET_KEY in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER:-statly}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-statly}?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-statly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-statly}
+    volumes:
+      # Keep this volume on encrypted storage (LUKS) for at-rest protection.
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-statly} -d ${POSTGRES_DB:-statly}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:

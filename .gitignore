@@ -1,0 +1,30 @@
+# Secrets — never commit
+.env
+*.env
+!.env.example
+*.key
+*.pem
+
+# Go
+/bin/
+/out/
+*.test
+*.out
+
+# Node / SvelteKit / extension
+node_modules/
+.svelte-kit/
+build/
+dist/
+*.tsbuildinfo
+
+# Local client data
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

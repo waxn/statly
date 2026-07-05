@@ -1,0 +1,10 @@
+# Caddy terminates TLS and reverse-proxies to the Statly server.
+#
+# With a real public domain, Caddy fetches a Let's Encrypt cert automatically.
+# For local testing, set STATLY_DOMAIN=localhost and Caddy serves a local
+# self-signed cert over https://localhost.
+
+{$STATLY_DOMAIN} {
+	encode gzip zstd
+	reverse_proxy statly:8080
+}
