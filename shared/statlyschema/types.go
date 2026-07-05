@@ -86,10 +86,10 @@ type InputBucket struct {
 // AppUsageBucket aggregates foreground time per application (Linux client).
 type AppUsageBucket struct {
 	Bucket
-	App           string `json:"app"`
+	App           string  `json:"app"`
 	Title         *string `json:"title,omitempty"` // opt-in, off by default
-	ActiveSeconds int    `json:"active_seconds"`
-	FocusCount    int    `json:"focus_count"`
+	ActiveSeconds int     `json:"active_seconds"`
+	FocusCount    int     `json:"focus_count"`
 }
 
 // SiteUsageBucket aggregates foreground time per domain (extension).

@@ -12,19 +12,25 @@ type Config struct {
 	ListenAddr string
 	// Domain is the public domain the server is served on (used by Caddy/CORS).
 	Domain string
-	// DatabaseURL is the Postgres/Timescale connection string (used from M3).
+	// DatabaseURL is the Postgres/Timescale connection string.
 	DatabaseURL string
-	// SecretKey seeds app-layer encryption and session signing (used from M3/M8).
+	// SecretKey seeds app-layer encryption and session signing (used from M8).
 	SecretKey string
+	// AdminEmail/AdminPassword bootstrap the first admin account on first run
+	// when no admin exists yet. Ignored once an admin exists.
+	AdminEmail    string
+	AdminPassword string
 }
 
 // Load reads configuration from environment variables, applying defaults.
 func Load() Config {
 	return Config{
-		ListenAddr:  getenv("STATLY_LISTEN_ADDR", ":8080"),
-		Domain:      getenv("STATLY_DOMAIN", "localhost"),
-		DatabaseURL: os.Getenv("DATABASE_URL"),
-		SecretKey:   os.Getenv("STATLY_SECRET_KEY"),
+		ListenAddr:    getenv("STATLY_LISTEN_ADDR", ":8080"),
+		Domain:        getenv("STATLY_DOMAIN", "localhost"),
+		DatabaseURL:   os.Getenv("DATABASE_URL"),
+		SecretKey:     os.Getenv("STATLY_SECRET_KEY"),
+		AdminEmail:    os.Getenv("STATLY_ADMIN_EMAIL"),
+		AdminPassword: os.Getenv("STATLY_ADMIN_PASSWORD"),
 	}
 }
 

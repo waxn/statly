@@ -31,6 +31,8 @@ services:
       STATLY_LISTEN_ADDR: ":8080"
       STATLY_DOMAIN: ${STATLY_DOMAIN:-localhost}
       STATLY_SECRET_KEY: ${STATLY_SECRET_KEY:?set STATLY_SECRET_KEY in .env}
+      STATLY_ADMIN_EMAIL: ${STATLY_ADMIN_EMAIL:-}
+      STATLY_ADMIN_PASSWORD: ${STATLY_ADMIN_PASSWORD:-}
       DATABASE_URL: postgres://${POSTGRES_USER:-statly}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-statly}?sslmode=disable
     depends_on:
       postgres:
